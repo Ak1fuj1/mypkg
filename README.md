@@ -13,7 +13,7 @@ $ source ~/ros2_ws/install/setup.bash
 ```
 
 ## 使い方
-- 実行方法
+- 実行方法\
     `ros2 launch mypkg check_timer.launch.py`
 
 - 実行例
@@ -30,6 +30,9 @@ $ source ~/ros2_ws/install/setup.bash
     [check_timer-1] ------------------------
 
     ```
+- 注意事項
+    環境によっては最小時間を探索することができない場合があります。\
+    また、10倍おきに探索しているため、正確な最小時間を得られるわけではありません。
 
 ### 必要なソフトウェア
 - Python
