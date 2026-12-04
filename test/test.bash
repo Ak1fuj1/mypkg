@@ -6,6 +6,6 @@ cd $dir/ros2_ws/robosys2026
 source /opt/ros/jazzy/setup.bash
 colcon build
 source install/setup.bash
-timeout 10 ros2 launch mypkg check_timer.launch.py > /tmp/mypkg.log
+timeout 60 ros2 run mypkg check_timer > /tmp/mypkg.log
 cat /tmp/mypkg.log           #ログを表示（失敗時の原因調査用）
-cat /tmp/mypkg.log | grep 'Minimum period found'
+cat /tmp/mypkg.log | grep '===== RESULT ====='

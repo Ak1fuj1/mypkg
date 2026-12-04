@@ -39,24 +39,34 @@ class checktimer(Node):
         if msg.data == self.trial:
             self.sub_count += 1
 
-    def measure(self):
+    def measure(self, period_ns):
         self.trial += 1
         self.pub_count = 0
         self.sub_count = 0
 
+        self.timer.timer_period_ns = period_ns
+
+        duration = max(1000000000, period_ns * 100)
+
         start = time.perf_counter_ns()
         self.timer.reset()
 
-        while time.perf_counter_ns() - start < 1000000000:
+        while time.perf_counter_ns() - start < duration:
             rclpy.spin_once(self, timeout_sec=0.001)
 
         self.timer.cancel()
-        end = time.perf_counter_ns()
+        elapsed = time.perf_counter_ns() - start
 
-        elapsed = end - start
-        period = self.timer.timer_period_ns
+        # 未処理の受信メッセージを最大20ms待つ
+        deadline = time.perf_counter_ns() + 20000000
 
-        expected = elapsed / period
+        while self.sub_count < self.pub_count:
+            if time.perf_counter_ns() >= deadline:
+                break
+
+            rclpy.spin_once(self, timeout_sec=0.001)
+
+        expected = max(1, elapsed // period_ns)
 
         pub_rate = self.pub_count / expected
 
@@ -65,15 +75,39 @@ class checktimer(Node):
             if self.pub_count > 0 else 0
         )
 
-        print(f"Period   : {period} ns")
-        print(f"Expected : {expected:.0f}")
-        print(f"Publish  : {self.pub_count}")
-        print(f"Subscribe: {self.sub_count}")
-        print(f"Timer    : {pub_rate:.2%}")
-        print(f"Delivery : {sub_rate:.2%}")
-        print("------------------------")
+        success = pub_rate >= 0.99 and sub_rate >= 0.99
 
-        return pub_rate >= 0.99 and sub_rate >= 0.99
+        status = "PASS" if success else "FAIL"
+
+        #print(
+        #    f"[{status}] "
+        #    f"{period_ns:>10} ns | "
+        #    f"Timer: {pub_rate:>7.2%} | "
+        #    f"Delivery: {sub_rate:>7.2%}",
+        #    flush=True
+        #)
+
+        return success
+
+def binary_search(measure, low=1, high=100000000,
+                  tolerance=1000):
+
+    if not measure(high):
+        return None
+
+    if measure(low):
+        return low
+
+    while high - low > tolerance:
+        mid = (low + high) // 2
+
+        if measure(mid):
+            high = mid
+        else:
+            low = mid
+
+    return high
+
 
 
 def main():
@@ -81,7 +115,6 @@ def main():
     node = checktimer()
 
     try:
-        # PublisherとSubscriberの接続を待つ
         deadline = time.monotonic() + 5
 
         while node.pub.get_subscription_count() == 0:
@@ -90,20 +123,17 @@ def main():
 
             rclpy.spin_once(node, timeout_sec=0.01)
 
-        # 探索上限：0.1秒
-        while node.timer.timer_period_ns <= 100000000:
-            if node.measure():
-                print("Minimum period found!")
-                break
+        result = binary_search(node.measure)
 
-            node.timer.timer_period_ns *= 10
+        print("\n===== RESULT =====")
+
+        if result is None:
+            print("No stable period found.")
         else:
-            print("No suitable period found.")
+            print(f"Period : {result} ns")
+            print(f"Period : {result / 1000:.3f} us")
+            print(f"Rate   : {1e9 / result:.2f} Hz")
 
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
-
-if __name__ == "__main__":
-    main()
