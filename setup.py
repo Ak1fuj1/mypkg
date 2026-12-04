@@ -18,7 +18,7 @@ setup(
     zip_safe=True,
     maintainer='Ak1fuj1',
     maintainer_email='karasagi.sub@gmail.com',
-    description='a package for practice',
+    description='a package for practice and check timer',
     license='BSD-3-Clause',
     extras_require={
         'test': [

@@ -1,5 +1,5 @@
 # check timerパッケージ
-![test](https://github.com/Ak1fuj1/robosys2026/actions/workflows/test.yml/badge.svg)
+![test](https://github.com/Ak1fuj1/mypkg/actions/workflows/test.yml/badge.svg)
 
 ごくわずかな時間間隔から徐々に間隔を大きくし、トピックのパブリッシュとサブスクライブの最小時間を探索するノード
 
@@ -15,6 +15,21 @@ $ source ~/ros2_ws/install/setup.bash
 ## 使い方
 - 実行方法
     `ros2 launch mypkg check_timer.launch.py`
+
+- 実行例
+    ```
+    $ ros2 launch mypkg check_timer.launch.py
+
+    [check_timer-1] ------------------------
+    [check_timer-1] Period   : 1000000 ns
+    [check_timer-1] Expected : 1000
+    [check_timer-1] Publish  : 986
+    [check_timer-1] Subscribe: 985
+    [check_timer-1] Timer    : 98.56%
+    [check_timer-1] Delivery : 99.90%
+    [check_timer-1] ------------------------
+
+    ```
 
 ### 必要なソフトウェア
 - Python
