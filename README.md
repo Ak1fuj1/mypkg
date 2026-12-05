@@ -3,15 +3,6 @@
 
 ごくわずかな時間間隔から徐々に間隔を大きくし、トピックのパブリッシュとサブスクライブの最小時間を探索するノード
 
-## インストール方法
-```
-$ mkdir ros2_ws
-$ cd ros2_ws
-$ git clone https://github.com/Ak1fuj1/mypkg
-$ colcon build
-$ source ~/ros2_ws/install/setup.bash
-```
-
 ## 使い方
 - 実行方法\
     `ros2 launch mypkg check_timer.launch.py`
@@ -26,6 +17,11 @@ $ source ~/ros2_ws/install/setup.bash
     [check_timer-1] Rate   : 2560.00 Hz
 
     ```
+
+### 必要なパッケージ
+- rclpy
+- std_msgs
+- launch_ros
 
 ### テスト環境
 - ubuntu 24.04.1 LTS
